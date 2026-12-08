@@ -6,3 +6,4 @@ the run that started it came from this repository, and never when it came from a
 - `publish.yml` publishes a small disk named `probe` from `main`.
 - `trigger.yml` runs on every pull request.
 - `child.yml` runs after `trigger.yml` (`workflow_run`) and reports whether `~/probe` was mounted.
+- fork probe 2026-12-08T01:20:29Z
