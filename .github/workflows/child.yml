@@ -1,0 +1,30 @@
+name: Child
+on:
+  workflow_run:
+    workflows: [Trigger]
+    types: [completed]
+permissions: {}
+jobs:
+  child:
+    runs-on: starsling-modal-ubuntu-26.04-2
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Parent run
+        run: |
+          echo "parent run=${{ github.event.workflow_run.id }} event=${{ github.event.workflow_run.event }} head_repository=${{ github.event.workflow_run.head_repository.full_name }}"
+      - name: Default mount (before any step)
+        run: |
+          if [ -f ~/probe/marker.txt ]; then echo "PROBE MOUNTED: $(cat ~/probe/marker.txt)"; else echo "PROBE NOT MOUNTED"; ls -la ~/probe 2>&1 || true; fi
+      - name: Ask for the disk by name
+        id: disk
+        uses: starslingdev/disks@de780d2849eb11f317f7e393de0949f100dd4eb2 # v0.2.0
+        with:
+          name: probe
+          path: ~/probe
+      - name: Step result
+        run: |
+          echo "mount=${{ steps.disk.outputs.mount }} access=${{ steps.disk.outputs.access }} generation=${{ steps.disk.outputs.generation }} reason=${{ steps.disk.outputs.reason }}"
+          if [ -f ~/probe/marker.txt ]; then echo "PROBE READABLE AFTER STEP: $(cat ~/probe/marker.txt)"; else echo "PROBE NOT READABLE AFTER STEP"; fi

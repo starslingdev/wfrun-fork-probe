@@ -1,0 +1,27 @@
+name: Publish probe disk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  publish:
+    runs-on: starsling-modal-ubuntu-26.04-2
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disk to publish
+        id: disk
+        uses: starslingdev/disks@de780d2849eb11f317f7e393de0949f100dd4eb2 # v0.2.0
+        with:
+          name: probe
+          path: ~/probe
+          publish: always
+      - name: Write the marker
+        run: |
+          mkdir -p ~/probe
+          echo "published from ${GITHUB_SHA} at $(date -u +%FT%TZ)" > ~/probe/marker.txt
+          echo "mount=${{ steps.disk.outputs.mount }} publish-status=${{ steps.disk.outputs.publish-status }} reason=${{ steps.disk.outputs.reason }}"
